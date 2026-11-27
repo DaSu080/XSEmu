@@ -1,0 +1,26 @@
+name: Release build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install 1.99.0-x86_64-pc-windows-msvc --profile minimal
+      - name: Build release
+        run: cargo +1.99.0-x86_64-pc-windows-msvc build --release --locked --workspace
+      - name: Upload XSEmu.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: XSEmu-release
+          path: target/release/XSEmu.exe
+          if-no-files-found: error
